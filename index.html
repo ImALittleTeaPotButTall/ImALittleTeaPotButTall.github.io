@@ -1,399 +1,338 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MARVEL | Universe</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Characters</title>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-html {
-    scroll-behavior: smooth;
-}
+        html {
+            scroll-behavior: smooth;
+        }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #090909;
-    color: white;
-}
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: white;
+            line-height: 1.6;
+        }
 
-/* NAVIGATION */
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 8%;
-    background: #111;
-    border-bottom: 2px solid #e62429;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
+        /* Navigation */
+        nav {
+            background-color: #080808;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #e62429;
+        }
 
-.logo {
-    background: #e62429;
-    color: white;
-    font-size: 28px;
-    font-weight: 900;
-    padding: 5px 12px;
-    letter-spacing: 2px;
-}
+        nav h2 {
+            color: #e62429;
+            font-size: 26px;
+            letter-spacing: 2px;
+        }
 
-nav ul {
-    display: flex;
-    gap: 30px;
-    list-style: none;
-}
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 25px;
+        }
 
-nav a {
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    transition: 0.3s;
-}
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
 
-nav a:hover {
-    color: #e62429;
-}
+        nav a:hover {
+            color: #e62429;
+        }
 
-/* HERO SECTION */
-.hero {
-    min-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 40px 20px;
+        /* Hero Section */
+        .hero {
+            min-height: 420px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 20px;
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.8)),
+                url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1600");
+            background-size: cover;
+            background-position: center;
+        }
 
-    background:
-        linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.9)),
-        url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1600")
-        center/cover;
-}
+        .hero h1 {
+            font-size: clamp(48px, 9vw, 90px);
+            color: #e62429;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
 
-.hero h1 {
-    font-size: clamp(55px, 10vw, 110px);
-    font-weight: 900;
-    color: #e62429;
-    text-shadow: 4px 4px 15px black;
-    letter-spacing: 5px;
-}
+        .hero p {
+            font-size: 20px;
+            color: #eee;
+        }
 
-.hero p {
-    font-size: 20px;
-    margin: 20px 0 30px;
-    max-width: 600px;
-    line-height: 1.6;
-}
+        /* Characters Section */
+        .characters {
+            padding: 65px 8%;
+            text-align: center;
+        }
 
-.hero button {
-    background: #e62429;
-    color: white;
-    border: none;
-    padding: 15px 35px;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-}
+        .section-title {
+            font-size: 36px;
+            color: #e62429;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
 
-.hero button:hover {
-    background: white;
-    color: #e62429;
-    transform: scale(1.08);
-}
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
 
-/* CHARACTER SECTION */
-.section {
-    padding: 70px 8%;
-}
+        .card {
+            background-color: #1d1d1d;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+            transition: transform 0.3s, border-color 0.3s;
+        }
 
-.section h2 {
-    font-size: 36px;
-    border-left: 6px solid #e62429;
-    padding-left: 15px;
-    margin-bottom: 35px;
-    text-transform: uppercase;
-}
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #e62429;
+        }
 
-/* CHARACTER CARDS */
-.heroes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 25px;
-}
+        .card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
 
-.card {
-    background: #171717;
-    border: 1px solid #333;
-    overflow: hidden;
-    transition: 0.3s;
-    border-radius: 5px;
-}
+        .card-content {
+            padding: 20px;
+        }
 
-.card:hover {
-    transform: translateY(-10px);
-    border-color: #e62429;
-    box-shadow: 0 10px 30px #e6242940;
-}
+        .card h3 {
+            color: #e62429;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
 
-.card img {
-    width: 100%;
-    height: 300px;
-    object-fit: cover;
-    object-position: center 25%;
-    display: block;
-    background: #222;
-}
+        .card p {
+            color: #ccc;
+            font-size: 14px;
+        }
 
-.card-content {
-    padding: 20px;
-}
+        /* About Section */
+        .about {
+            background-color: #1a1a1a;
+            padding: 65px 10%;
+            text-align: center;
+        }
 
-.card h3 {
-    font-size: 23px;
-    margin-bottom: 10px;
-    color: #e62429;
-}
+        .about p {
+            max-width: 800px;
+            margin: 0 auto;
+            color: #ccc;
+            font-size: 17px;
+        }
 
-.card p {
-    color: #bbb;
-    line-height: 1.5;
-}
+        /* Footer */
+        footer {
+            background-color: #080808;
+            text-align: center;
+            padding: 25px;
+            border-top: 2px solid #e62429;
+            color: #aaa;
+        }
 
-/* ABOUT SECTION */
-.about {
-    background: #151515;
-    text-align: center;
-    padding: 80px 10%;
-}
+        footer span {
+            color: #e62429;
+            font-weight: bold;
+        }
 
-.about h2 {
-    color: #e62429;
-    font-size: 40px;
-    margin-bottom: 20px;
-}
+        /* Mobile Layout */
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+                gap: 12px;
+            }
 
-.about p {
-    color: #ccc;
-    font-size: 18px;
-    line-height: 1.8;
-    max-width: 800px;
-    margin: auto;
-}
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
 
-/* FOOTER */
-footer {
-    background: #050505;
-    text-align: center;
-    padding: 30px;
-    color: #888;
-    border-top: 2px solid #e62429;
-}
+            .hero {
+                min-height: 330px;
+            }
 
-footer p {
-    margin: 5px;
-}
+            .characters {
+                padding: 45px 6%;
+            }
 
-/* MOBILE RESPONSIVENESS */
-@media(max-width: 600px) {
-    nav {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    nav ul {
-        gap: 15px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .hero {
-        min-height: 65vh;
-    }
-
-    .section h2 {
-        font-size: 27px;
-    }
-}
-</style>
+            .card img {
+                height: 280px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
-<nav>
-    <div class="logo">MARVEL</div>
+    <!-- Navigation -->
+    <nav>
+        <h2>MARVEL</h2>
 
-    <ul>
-        <li><a href="#home">Home</a></li>
-        <li><a href="#heroes">Heroes</a></li>
-        <li><a href="#about">About</a></li>
-    </ul>
-</nav>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#characters">Characters</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+    </nav>
 
-<!-- HERO SECTION -->
-<section class="hero" id="home">
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div>
+            <h1>MARVEL</h1>
+            <p>Explore the heroes of the Marvel Universe</p>
+        </div>
+    </section>
 
-    <h1>MARVEL</h1>
+    <!-- Characters Section -->
+    <section class="characters" id="characters">
+        <h2 class="section-title">Featured Characters</h2>
 
-    <p>
-        Welcome to the Marvel Universe.
-        Discover legendary heroes, incredible powers,
-        and unforgettable adventures.
-    </p>
+        <div class="card-container">
 
-    <button onclick="document.getElementById('heroes').scrollIntoView()">
-        EXPLORE HEROES
-    </button>
+            <!-- Yelena Belova -->
+            <div class="card">
+                <img
+                    src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_9_17fe1a13.jpeg?region=1%2C0%2C1298%2C730"
+                    alt="Yelena Belova (Florence Pugh)"
+                    loading="lazy"
+                >
 
-</section>
+                <div class="card-content">
+                    <h3>Yelena Belova</h3>
+                    <p>
+                        Highly trained Black Widow operative,
+                        skilled fighter, and fiercely independent
+                        member of the Marvel Universe.
+                    </p>
+                </div>
+            </div>
 
-<!-- CHARACTER SECTION -->
-<section class="section" id="heroes">
+            <!-- Scarlet Witch -->
+            <div class="card">
+                <img
+                    src="https://lumiere-a.akamaihd.net/v1/images/wms1180_104_comp_v005_r709_71b582d0.jpeg?region=0%2C0%2C3840%2C2160"
+                    alt="Scarlet Witch"
+                    loading="lazy"
+                >
 
-    <h2>Earth's Mightiest Heroes</h2>
+                <div class="card-content">
+                    <h3>Scarlet Witch</h3>
+                    <p>
+                        Wanda Maximoff is a powerful hero
+                        with incredible reality-altering
+                        and magical abilities.
+                    </p>
+                </div>
+            </div>
 
-    <div class="heroes">
+            <!-- Black Widow -->
+            <div class="card">
+                <img
+                    src="https://lumiere-a.akamaihd.net/v1/images/bbu-32704_r3_8068a280.jpeg?region=0%2C8%2C3528%2C1984"
+                    alt="Black Widow"
+                    loading="lazy"
+                >
 
-        <!-- YELENA BELOVA -->
-        <div class="card">
+                <div class="card-content">
+                    <h3>Black Widow</h3>
+                    <p>
+                        Natasha Romanoff is a highly skilled
+                        spy and fighter who became one of
+                        Earth's Mightiest Heroes.
+                    </p>
+                </div>
+            </div>
 
-            <img
-                src="https://lumiere-a.akamaihd.net/v1/images/b5f4a06bea19369d8d9111061900a4e7_4096x2730_c742b5e4.jpeg?region=0%2C213%2C4096%2C2304"
-                alt="Yelena Belova"
-                loading="lazy"
-            >
+            <!-- Hawkeye -->
+            <div class="card">
+                <img
+                    src="https://lumiere-a.akamaihd.net/v1/images/2e50496d0ac2823609588169d087855c_4096x2731_8efa34b4.jpeg?region=0%2C214%2C4096%2C2304"
+                    alt="Hawkeye"
+                    loading="lazy"
+                >
 
-            <div class="card-content">
-                <h3>Yelena Belova</h3>
+                <div class="card-content">
+                    <h3>Hawkeye</h3>
+                    <p>
+                        Clint Barton is an expert archer
+                        whose precision and determination
+                        make him a valuable Avenger.
+                    </p>
+                </div>
+            </div>
 
-                <p>
-                    Highly trained Black Widow operative,
-                    skilled fighter, and fiercely independent
-                    member of the Marvel Universe.
-                </p>
+            <!-- Kate Bishop -->
+            <div class="card">
+                <img
+                    src="https://lumiere-a.akamaihd.net/v1/images/05a23fa77c57155c75f71c31548800f9_4096x2730_d24a4485.jpeg?region=0%2C0%2C4096%2C2301"
+                    alt="Kate Bishop"
+                    loading="lazy"
+                >
+
+                <div class="card-content">
+                    <h3>Kate Bishop</h3>
+                    <p>
+                        A talented young archer who follows
+                        in Hawkeye's footsteps and proves
+                        herself as a hero.
+                    </p>
+                </div>
             </div>
 
         </div>
+    </section>
 
-        <!-- SCARLET WITCH -->
-        <div class="card">
+    <!-- About Section -->
+    <section class="about" id="about">
+        <h2 class="section-title">About Marvel</h2>
 
-            <img
-                src="https://lumiere-a.akamaihd.net/v1/images/wms1180_104_comp_v005_r709_71b582d0.jpeg?region=0%2C0%2C3840%2C2160"
-                alt="Scarlet Witch"
-                loading="lazy"
-            >
+        <p>
+            The Marvel Universe is home to some of the most
+            memorable superheroes and stories. From powerful
+            magic to incredible archery skills, these characters
+            each bring something unique to the world of heroes.
+        </p>
+    </section>
 
-            <div class="card-content">
-                <h3>Scarlet Witch</h3>
-
-                <p>
-                    Powerful wielder of chaos magic,
-                    capable of reality-altering abilities.
-                    One of the most powerful heroes
-                    in the Marvel Universe.
-                </p>
-            </div>
-
-        </div>
-
-        <!-- BLACK WIDOW -->
-        <div class="card">
-
-            <img
-                src="https://lumiere-a.akamaihd.net/v1/images/bbu-32704_r3_8068a280.jpeg?region=0%2C8%2C3528%2C1984"
-                alt="Black Widow"
-                loading="lazy"
-            >
-
-            <div class="card-content">
-                <h3>Black Widow</h3>
-
-                <p>
-                    Elite spy, master martial artist,
-                    and one of the most skilled members
-                    of the Avengers.
-                </p>
-            </div>
-
-        </div>
-
-        <!-- HAWKEYE -->
-        <div class="card">
-
-            <img
-                src="https://lumiere-a.akamaihd.net/v1/images/2e50496d0ac2823609588169d087855c_4096x2731_8efa34b4.jpeg?region=0%2C214%2C4096%2C2304"
-                alt="Hawkeye"
-                loading="lazy"
-            >
-
-            <div class="card-content">
-                <h3>Hawkeye</h3>
-
-                <p>
-                    Master archer, expert marksman,
-                    and original Avenger.
-                    Never misses his target.
-                </p>
-            </div>
-
-        </div>
-
-        <!-- KATE BISHOP -->
-        <div class="card">
-
-            <img
-                src="https://lumiere-a.akamaihd.net/v1/images/05a23fa77c57155c75f71c31548800f9_4096x2730_d24a4485.jpeg?region=0%2C0%2C4096%2C2301"
-                alt="Kate Bishop"
-                loading="lazy"
-            >
-
-            <div class="card-content">
-                <h3>Kate Bishop</h3>
-
-                <p>
-                    Skilled archer, talented fighter,
-                    and the young hero carrying on
-                    the Hawkeye legacy.
-                </p>
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- ABOUT SECTION -->
-<section class="about" id="about">
-
-    <h2>One Universe. Infinite Stories.</h2>
-
-    <p>
-        From the Avengers to the Guardians of the Galaxy,
-        the Marvel Universe brings together extraordinary
-        characters, epic battles, and stories that inspire
-        generations. The adventure never ends.
-    </p>
-
-</section>
-
-<!-- FOOTER -->
-<footer>
-
-    <p>Fan-made Marvel-inspired website | 2026</p>
-
-    <p>Not affiliated with Marvel Entertainment.</p>
-
-</footer>
+    <!-- Footer -->
+    <footer>
+        <p>Created by a Marvel fan | <span>Marvel Universe</span></p>
+    </footer>
 
 </body>
 </html>
