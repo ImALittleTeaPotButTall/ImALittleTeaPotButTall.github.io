@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MARVEL | Universe</title>
 
     <style>
@@ -24,6 +24,7 @@
         }
 
         /* NAVIGATION */
+
         nav {
             display: flex;
             justify-content: space-between;
@@ -63,6 +64,7 @@
         }
 
         /* HERO SECTION */
+
         .hero {
             min-height: 80vh;
             display: flex;
@@ -71,8 +73,12 @@
             align-items: center;
             text-align: center;
             padding: 40px 20px;
+
             background:
-                linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.9)),
+                linear-gradient(
+                    rgba(0,0,0,.55),
+                    rgba(0,0,0,.9)
+                ),
                 url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1600")
                 center/cover;
         }
@@ -109,7 +115,8 @@
             transform: scale(1.08);
         }
 
-        /* SECTION */
+        /* CHARACTER SECTION */
+
         .section {
             padding: 70px 8%;
         }
@@ -122,10 +129,12 @@
             text-transform: uppercase;
         }
 
-        /* HERO CARDS */
+        /* CHARACTER CARDS */
+
         .heroes {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
             gap: 25px;
         }
 
@@ -164,7 +173,8 @@
             line-height: 1.5;
         }
 
-        /* ABOUT */
+        /* ABOUT SECTION */
+
         .about {
             background: #151515;
             text-align: center;
@@ -186,6 +196,7 @@
         }
 
         /* FOOTER */
+
         footer {
             background: #050505;
             text-align: center;
@@ -193,6 +204,8 @@
             color: #888;
             border-top: 2px solid #e62429;
         }
+
+        /* MOBILE RESPONSIVENESS */
 
         @media(max-width: 600px) {
             nav {
@@ -210,10 +223,13 @@
                 min-height: 65vh;
             }
         }
+
     </style>
 </head>
 
 <body>
+
+    <!-- NAVIGATION -->
 
     <nav>
         <div class="logo">MARVEL</div>
@@ -225,8 +241,13 @@
         </ul>
     </nav>
 
+
+    <!-- HERO SECTION -->
+
     <section class="hero" id="home">
+
         <h1>MARVEL</h1>
+
         <p>
             Welcome to the Marvel Universe.
             Discover legendary heroes, incredible powers,
@@ -236,65 +257,164 @@
         <button onclick="document.getElementById('heroes').scrollIntoView()">
             EXPLORE HEROES
         </button>
+
     </section>
 
+
+    <!-- HEROES SECTION -->
+
     <section class="section" id="heroes">
+
         <h2>Earth's Mightiest Heroes</h2>
 
         <div class="heroes">
 
+
+            <!-- YELENA BELOVA -->
+
             <div class="card">
-                <img src="https://placehold.co/500x600/18283b/ffffff?text=IRON+MAN"
-                     alt="Iron Man">
+
+                <img
+                    src="https://placehold.co/500x600/263329/ffffff?text=YELENA+BELOVA"
+                    alt="Yelena Belova"
+                >
+
                 <div class="card-content">
-                    <h3>Iron Man</h3>
-                    <p>Genius inventor and armored Avenger. Genius, billionaire, hero.</p>
+
+                    <h3>Yelena Belova</h3>
+
+                    <p>
+                        Highly trained Black Widow operative,
+                        skilled fighter, and fiercely independent
+                        member of the Marvel Universe.
+                    </p>
+
                 </div>
             </div>
 
+
+            <!-- SCARLET WITCH -->
+
             <div class="card">
-                <img src="https://placehold.co/500x600/193d6b/ffffff?text=CAPTAIN+AMERICA"
-                     alt="Captain America">
+
+                <img
+                    src="https://placehold.co/500x600/54152b/ffffff?text=SCARLET+WITCH"
+                    alt="Scarlet Witch"
+                >
+
                 <div class="card-content">
-                    <h3>Captain America</h3>
-                    <p>Super soldier, fearless leader, and symbol of hope.</p>
+
+                    <h3>Scarlet Witch</h3>
+
+                    <p>
+                        Powerful wielder of chaos magic,
+                        capable of reality-altering abilities.
+                        One of the most powerful heroes
+                        in the Marvel Universe.
+                    </p>
+
                 </div>
             </div>
 
+
+            <!-- BLACK WIDOW -->
+
             <div class="card">
-                <img src="https://placehold.co/500x600/352044/ffffff?text=THOR"
-                     alt="Thor">
+
+                <img
+                    src="https://placehold.co/500x600/301515/ffffff?text=BLACK+WIDOW"
+                    alt="Black Widow"
+                >
+
                 <div class="card-content">
-                    <h3>Thor</h3>
-                    <p>God of Thunder, wielder of powerful enchanted weapons.</p>
+
+                    <h3>Black Widow</h3>
+
+                    <p>
+                        Elite spy, master martial artist,
+                        and one of the most skilled members
+                        of the Avengers.
+                    </p>
+
                 </div>
             </div>
 
+
+            <!-- HAWKEYE -->
+
             <div class="card">
-                <img src="https://placehold.co/500x600/4c1717/ffffff?text=SPIDER-MAN"
-                     alt="Spider-Man">
+
+                <img
+                    src="https://placehold.co/500x600/292c3b/ffffff?text=HAWKEYE"
+                    alt="Hawkeye"
+                >
+
                 <div class="card-content">
-                    <h3>Spider-Man</h3>
-                    <p>Your friendly neighborhood superhero with incredible abilities.</p>
+
+                    <h3>Hawkeye</h3>
+
+                    <p>
+                        Master archer, expert marksman,
+                        and original Avenger.
+                        Never misses his target.
+                    </p>
+
                 </div>
             </div>
+
+
+            <!-- KATE BISHOP -->
+
+            <div class="card">
+
+                <img
+                    src="https://placehold.co/500x600/352044/ffffff?text=KATE+BISHOP"
+                    alt="Kate Bishop"
+                >
+
+                <div class="card-content">
+
+                    <h3>Kate Bishop</h3>
+
+                    <p>
+                        Skilled archer, talented fighter,
+                        and the young hero carrying on
+                        the Hawkeye legacy.
+                    </p>
+
+                </div>
+            </div>
+
 
         </div>
+
     </section>
 
+
+    <!-- ABOUT SECTION -->
+
     <section class="about" id="about">
+
         <h2>One Universe. Infinite Stories.</h2>
+
         <p>
             From the Avengers to the Guardians of the Galaxy,
             the Marvel Universe brings together extraordinary
             characters, epic battles, and stories that inspire
             generations. The adventure never ends.
         </p>
+
     </section>
 
+
+    <!-- FOOTER -->
+
     <footer>
+
         <p>Fan-made Marvel-inspired website | 2026</p>
+
         <p>Not affiliated with Marvel Entertainment.</p>
+
     </footer>
 
 </body>
