@@ -3,336 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marvel Characters</title>
-
+    <meta name="theme-color" content="#10131c">
+    <title>Pong — Classic Arcade</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            color-scheme: dark;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #10131c;
+            color: #f4f7ff;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
+        * { box-sizing: border-box; }
 
         body {
-            font-family: Arial, sans-serif;
-            background-color: #111;
-            color: white;
-            line-height: 1.6;
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: radial-gradient(ellipse at top, #202942 0%, #10131c 65%);
         }
 
-        /* Navigation */
-        nav {
-            background-color: #080808;
-            padding: 18px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 2px solid #e62429;
-        }
+        main { width: min(100%, 900px); text-align: center; }
+        h1 { margin: 0; color: #75f3d0; font-size: clamp(2.5rem, 8vw, 4.5rem); letter-spacing: .18em; }
+        .subtitle { margin: 4px 0 22px; color: #aab4ca; }
 
-        nav h2 {
-            color: #e62429;
-            font-size: 26px;
-            letter-spacing: 2px;
-        }
-
-        nav ul {
-            list-style: none;
-            display: flex;
-            gap: 25px;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            transition: color 0.3s;
-        }
-
-        nav a:hover {
-            color: #e62429;
-        }
-
-        /* Hero Section */
-        .hero {
-            min-height: 420px;
+        .scoreboard {
             display: flex;
             justify-content: center;
             align-items: center;
-            text-align: center;
-            padding: 60px 20px;
-            background:
-                linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.8)),
-                url("https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1600");
-            background-size: cover;
-            background-position: center;
+            gap: clamp(32px, 12vw, 110px);
+            margin: 0 auto 14px;
         }
+        .score { min-width: 90px; }
+        .score span { display: block; color: #aab4ca; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+        .score strong { display: block; color: #fff; font-size: 2rem; font-variant-numeric: tabular-nums; }
 
-        .hero h1 {
-            font-size: clamp(48px, 9vw, 90px);
-            color: #e62429;
-            letter-spacing: 5px;
-            margin-bottom: 10px;
-        }
-
-        .hero p {
-            font-size: 20px;
-            color: #eee;
-        }
-
-        /* Characters Section */
-        .characters {
-            padding: 65px 8%;
-            text-align: center;
-        }
-
-        .section-title {
-            font-size: 36px;
-            color: #e62429;
-            margin-bottom: 35px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .card-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 25px;
-        }
-
-        .card {
-            background-color: #1d1d1d;
-            border-radius: 10px;
+        .game-frame {
             overflow: hidden;
-            border: 1px solid #333;
-            transition: transform 0.3s, border-color 0.3s;
+            border: 1px solid #35405a;
+            border-radius: 12px;
+            background: #090c13;
+            box-shadow: 0 24px 70px #0008;
         }
+        canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; touch-action: none; }
 
-        .card:hover {
-            transform: translateY(-8px);
-            border-color: #e62429;
+        .status { min-height: 1.5em; margin: 12px 0; color: #75f3d0; }
+        .controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; }
+        button {
+            min-height: 44px;
+            padding: 10px 20px;
+            border: 1px solid #75f3d0;
+            border-radius: 8px;
+            background: #75f3d0;
+            color: #10131c;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
         }
+        button.secondary { background: transparent; color: #75f3d0; }
+        button:hover { filter: brightness(1.12); }
+        button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+        .help { margin: 18px 0 0; color: #aab4ca; font-size: .9rem; }
+        kbd { padding: 2px 6px; border: 1px solid #56617a; border-radius: 4px; color: #f4f7ff; }
 
-        .card img {
-            width: 100%;
-            height: 300px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .card-content {
-            padding: 20px;
-        }
-
-        .card h3 {
-            color: #e62429;
-            font-size: 22px;
-            margin-bottom: 10px;
-        }
-
-        .card p {
-            color: #ccc;
-            font-size: 14px;
-        }
-
-        /* About Section */
-        .about {
-            background-color: #1a1a1a;
-            padding: 65px 10%;
-            text-align: center;
-        }
-
-        .about p {
-            max-width: 800px;
-            margin: 0 auto;
-            color: #ccc;
-            font-size: 17px;
-        }
-
-        /* Footer */
-        footer {
-            background-color: #080808;
-            text-align: center;
-            padding: 25px;
-            border-top: 2px solid #e62429;
-            color: #aaa;
-        }
-
-        footer span {
-            color: #e62429;
-            font-weight: bold;
-        }
-
-        /* Mobile Layout */
-        @media (max-width: 600px) {
-            nav {
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            nav ul {
-                gap: 15px;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .hero {
-                min-height: 330px;
-            }
-
-            .characters {
-                padding: 45px 6%;
-            }
-
-            .card img {
-                height: 280px;
-            }
+        .touch-controls { display: none; gap: 12px; justify-content: center; margin-top: 14px; }
+        .touch-controls button { width: 88px; font-size: 1.2rem; }
+        @media (pointer: coarse) { .touch-controls { display: flex; } }
+        @media (max-width: 520px) {
+            body { padding: 16px; }
+            .subtitle { margin-bottom: 16px; }
+            .scoreboard { margin-bottom: 10px; }
         }
     </style>
 </head>
-
 <body>
+    <main>
+        <h1>PONG</h1>
+        <p class="subtitle">A little classic arcade fun</p>
 
-    <!-- Navigation -->
-    <nav>
-        <h2>MARVEL</h2>
+        <section class="scoreboard" aria-label="Score">
+            <div class="score"><span>You</span><strong id="player-score">0</strong></div>
+            <div class="score"><span>CPU</span><strong id="cpu-score">0</strong></div>
+        </section>
 
-        <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#characters">Characters</a></li>
-            <li><a href="#about">About</a></li>
-        </ul>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-        <div>
-            <h1>MARVEL</h1>
-            <p>Explore the heroes of the Marvel Universe</p>
+        <div class="game-frame">
+            <canvas id="game" width="800" height="450" aria-label="Pong game. Move your paddle with W and S or the up and down arrow keys."></canvas>
         </div>
-    </section>
-
-    <!-- Characters Section -->
-    <section class="characters" id="characters">
-        <h2 class="section-title">Featured Characters</h2>
-
-        <div class="card-container">
-
-            <!-- Yelena Belova -->
-            <div class="card">
-                <img
-                    src="https://lumiere-a.akamaihd.net/v1/images/g_disneymovies_marvelsthunderbolts_stills_9_17fe1a13.jpeg?region=1%2C0%2C1298%2C730"
-                    alt="Yelena Belova (Florence Pugh)"
-                    loading="lazy"
-                >
-
-                <div class="card-content">
-                    <h3>Yelena Belova</h3>
-                    <p>
-                        Highly trained Black Widow operative,
-                        skilled fighter, and fiercely independent
-                        member of the Marvel Universe.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Scarlet Witch -->
-            <div class="card">
-                <img
-                    src="https://lumiere-a.akamaihd.net/v1/images/wms1180_104_comp_v005_r709_71b582d0.jpeg?region=0%2C0%2C3840%2C2160"
-                    alt="Scarlet Witch"
-                    loading="lazy"
-                >
-
-                <div class="card-content">
-                    <h3>Scarlet Witch</h3>
-                    <p>
-                        Wanda Maximoff is a powerful hero
-                        with incredible reality-altering
-                        and magical abilities.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Black Widow -->
-            <div class="card">
-                <img
-                    src="https://lumiere-a.akamaihd.net/v1/images/bbu-32704_r3_8068a280.jpeg?region=0%2C8%2C3528%2C1984"
-                    alt="Black Widow"
-                    loading="lazy"
-                >
-
-                <div class="card-content">
-                    <h3>Black Widow</h3>
-                    <p>
-                        Natasha Romanoff is a highly skilled
-                        spy and fighter who became one of
-                        Earth's Mightiest Heroes.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Hawkeye -->
-            <div class="card">
-                <img
-                    src="https://lumiere-a.akamaihd.net/v1/images/2e50496d0ac2823609588169d087855c_4096x2731_8efa34b4.jpeg?region=0%2C214%2C4096%2C2304"
-                    alt="Hawkeye"
-                    loading="lazy"
-                >
-
-                <div class="card-content">
-                    <h3>Hawkeye</h3>
-                    <p>
-                        Clint Barton is an expert archer
-                        whose precision and determination
-                        make him a valuable Avenger.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Kate Bishop -->
-            <div class="card">
-                <img
-                    src="https://lumiere-a.akamaihd.net/v1/images/05a23fa77c57155c75f71c31548800f9_4096x2730_d24a4485.jpeg?region=0%2C0%2C4096%2C2301"
-                    alt="Kate Bishop"
-                    loading="lazy"
-                >
-
-                <div class="card-content">
-                    <h3>Kate Bishop</h3>
-                    <p>
-                        A talented young archer who follows
-                        in Hawkeye's footsteps and proves
-                        herself as a hero.
-                    </p>
-                </div>
-            </div>
-
+        <p class="status" id="status" aria-live="polite">Press Start to play</p>
+        <div class="controls">
+            <button id="start-button" type="button">Start game</button>
+            <button id="pause-button" class="secondary" type="button">Pause</button>
         </div>
-    </section>
+        <div class="touch-controls" aria-label="Touch paddle controls">
+            <button type="button" data-move="up" aria-label="Move paddle up">▲</button>
+            <button type="button" data-move="down" aria-label="Move paddle down">▼</button>
+        </div>
+        <p class="help">Move with <kbd>W</kbd>/<kbd>S</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd>. First to 5 wins.</p>
+    </main>
 
-    <!-- About Section -->
-    <section class="about" id="about">
-        <h2 class="section-title">About Marvel</h2>
+    <script>
+        (() => {
+            const canvas = document.getElementById('game');
+            const ctx = canvas.getContext('2d');
+            const playerScoreEl = document.getElementById('player-score');
+            const cpuScoreEl = document.getElementById('cpu-score');
+            const statusEl = document.getElementById('status');
+            const startButton = document.getElementById('start-button');
+            const pauseButton = document.getElementById('pause-button');
 
-        <p>
-            The Marvel Universe is home to some of the most
-            memorable superheroes and stories. From powerful
-            magic to incredible archery skills, these characters
-            each bring something unique to the world of heroes.
-        </p>
-    </section>
+            const WIDTH = canvas.width;
+            const HEIGHT = canvas.height;
+            const PADDLE_W = 12;
+            const PADDLE_H = 88;
+            const BALL_SIZE = 12;
+            const WIN_SCORE = 5;
+            const player = { x: 28, y: (HEIGHT - PADDLE_H) / 2, score: 0 };
+            const cpu = { x: WIDTH - 28 - PADDLE_W, y: (HEIGHT - PADDLE_H) / 2, score: 0 };
+            const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 5, vy: 2.5 };
+            const keys = new Set();
+            let running = false;
+            let animationId = null;
+            let lastTime = 0;
 
-    <!-- Footer -->
-    <footer>
-        <p>Created by a Marvel fan | <span>Marvel Universe</span></p>
-    </footer>
+            function resetBall(direction = Math.random() < 0.5 ? -1 : 1) {
+                ball.x = WIDTH / 2;
+                ball.y = HEIGHT / 2;
+                const angle = (Math.random() * 0.8 - 0.4) * Math.PI / 2;
+                const speed = 5;
+                ball.vx = Math.cos(angle) * speed * direction;
+                ball.vy = Math.sin(angle) * speed || 1.5;
+            }
 
+            function draw() {
+                ctx.fillStyle = '#090c13';
+                ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+                ctx.setLineDash([10, 12]);
+                ctx.strokeStyle = '#36405a';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(WIDTH / 2, 0);
+                ctx.lineTo(WIDTH / 2, HEIGHT);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#75f3d0';
+                ctx.fillRect(player.x, player.y, PADDLE_W, PADDLE_H);
+                ctx.fillStyle = '#b7c3ff';
+                ctx.fillRect(cpu.x, cpu.y, PADDLE_W, PADDLE_H);
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(ball.x - BALL_SIZE / 2, ball.y - BALL_SIZE / 2, BALL_SIZE, BALL_SIZE);
+            }
+
+            function update(delta) {
+                const step = Math.min(delta / 16.67, 2);
+                const playerSpeed = 7 * step;
+                if (keys.has('ArrowUp') || keys.has('w') || keys.has('W') || keys.has('touch-up')) player.y -= playerSpeed;
+                if (keys.has('ArrowDown') || keys.has('s') || keys.has('S') || keys.has('touch-down')) player.y += playerSpeed;
+                player.y = Math.max(0, Math.min(HEIGHT - PADDLE_H, player.y));
+
+                // The CPU follows the ball with a small speed limit for a fair game.
+                const cpuCenter = cpu.y + PADDLE_H / 2;
+                if (cpuCenter < ball.y - 8) cpu.y += Math.min(4.2 * step, ball.y - cpuCenter);
+                if (cpuCenter > ball.y + 8) cpu.y -= Math.min(4.2 * step, cpuCenter - ball.y);
+                cpu.y = Math.max(0, Math.min(HEIGHT - PADDLE_H, cpu.y));
+
+                ball.x += ball.vx * step;
+                ball.y += ball.vy * step;
+
+                if (ball.y - BALL_SIZE / 2 <= 0 || ball.y + BALL_SIZE / 2 >= HEIGHT) {
+                    ball.vy *= -1;
+                    ball.y = Math.max(BALL_SIZE / 2, Math.min(HEIGHT - BALL_SIZE / 2, ball.y));
+                }
+
+                const hitsPlayer = ball.vx < 0 && ball.x - BALL_SIZE / 2 <= player.x + PADDLE_W &&
+                    ball.x + BALL_SIZE / 2 >= player.x && ball.y >= player.y && ball.y <= player.y + PADDLE_H;
+                const hitsCpu = ball.vx > 0 && ball.x + BALL_SIZE / 2 >= cpu.x &&
+                    ball.x - BALL_SIZE / 2 <= cpu.x + PADDLE_W && ball.y >= cpu.y && ball.y <= cpu.y + PADDLE_H;
+
+                if (hitsPlayer || hitsCpu) {
+                    const paddle = hitsPlayer ? player : cpu;
+                    const offset = (ball.y - (paddle.y + PADDLE_H / 2)) / (PADDLE_H / 2);
+                    const direction = hitsPlayer ? 1 : -1;
+                    const speed = Math.min(Math.hypot(ball.vx, ball.vy) + 0.35, 10);
+                    const angle = offset * Math.PI / 3;
+                    ball.vx = Math.cos(angle) * speed * direction;
+                    ball.vy = Math.sin(angle) * speed;
+                    ball.x = hitsPlayer ? player.x + PADDLE_W + BALL_SIZE / 2 : cpu.x - BALL_SIZE / 2;
+                }
+
+                if (ball.x < 0) {
+                    cpu.score++;
+                    cpuScoreEl.textContent = cpu.score;
+                    pointScored('CPU');
+                } else if (ball.x > WIDTH) {
+                    player.score++;
+                    playerScoreEl.textContent = player.score;
+                    pointScored('You');
+                }
+            }
+
+            function pointScored(who) {
+                if (player.score >= WIN_SCORE || cpu.score >= WIN_SCORE) {
+                    running = false;
+                    cancelAnimationFrame(animationId);
+                    statusEl.textContent = `${who} win! Press Start game to play again.`;
+                    startButton.textContent = 'Play again';
+                    return;
+                }
+                statusEl.textContent = `${who} scored!`;
+                resetBall(who === 'You' ? 1 : -1);
+            }
+
+            function loop(timestamp) {
+                if (!running) return;
+                const delta = lastTime ? timestamp - lastTime : 16.67;
+                lastTime = timestamp;
+                update(delta);
+                draw();
+                animationId = requestAnimationFrame(loop);
+            }
+
+            function startGame() {
+                if (running) return;
+                if (player.score >= WIN_SCORE || cpu.score >= WIN_SCORE) {
+                    player.score = 0;
+                    cpu.score = 0;
+                    playerScoreEl.textContent = '0';
+                    cpuScoreEl.textContent = '0';
+                    resetBall();
+                }
+                running = true;
+                lastTime = 0;
+                statusEl.textContent = 'Game on!';
+                startButton.textContent = 'Game running';
+                animationId = requestAnimationFrame(loop);
+            }
+
+            function pauseGame() {
+                if (!running) return;
+                running = false;
+                cancelAnimationFrame(animationId);
+                statusEl.textContent = 'Paused — press Start game to continue';
+                startButton.textContent = 'Resume game';
+                draw();
+            }
+
+            window.addEventListener('keydown', (event) => {
+                if (['ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault();
+                keys.add(event.key);
+                if (event.key === ' ' && !running) startGame();
+            });
+            window.addEventListener('keyup', (event) => keys.delete(event.key));
+            window.addEventListener('blur', () => keys.clear());
+            startButton.addEventListener('click', startGame);
+            pauseButton.addEventListener('click', pauseGame);
+
+            document.querySelectorAll('[data-move]').forEach((button) => {
+                const key = button.dataset.move === 'up' ? 'touch-up' : 'touch-down';
+                button.addEventListener('pointerdown', (event) => { event.preventDefault(); keys.add(key); });
+                for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+                    button.addEventListener(type, () => keys.delete(key));
+                }
+            });
+
+            resetBall();
+            draw();
+        })();
+    </script>
 </body>
 </html>
