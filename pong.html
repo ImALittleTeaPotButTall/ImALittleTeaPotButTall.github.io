@@ -5,28 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pong</title>
   <style>
+    :root {
+      color-scheme: dark;
+    }
+
     body {
-      margin: 0;
       min-height: 100vh;
+      margin: 0;
       display: grid;
       place-items: center;
       padding: 20px;
-      background: #10131c;
+      background: radial-gradient(circle at top, #202942, #10131c 70%);
       color: #f4f7ff;
       font-family: system-ui, sans-serif;
       text-align: center;
     }
 
-    main { width: min(100%, 800px); }
+    main {
+      width: min(100%, 800px);
+    }
 
-    h1 { color: #75f3d0; }
+    h1 {
+      margin: 0;
+      color: #75f3d0;
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      letter-spacing: 0.15em;
+    }
 
     .score {
       display: flex;
       justify-content: center;
       gap: 80px;
-      margin: 16px;
+      margin: 12px 0;
       font-size: 1.5rem;
+    }
+
+    .score span {
+      min-width: 110px;
     }
 
     canvas {
@@ -35,175 +50,417 @@
       height: auto;
       aspect-ratio: 16 / 9;
       border: 1px solid #52617f;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #090c13;
+      box-shadow: 0 20px 60px #0008;
       touch-action: none;
+      cursor: crosshair;
+    }
+
+    #status {
+      min-height: 24px;
+      color: #75f3d0;
     }
 
     button {
-      margin-top: 16px;
-      padding: 10px 20px;
-      border: 0;
-      border-radius: 6px;
+      min-height: 44px;
+      margin: 4px;
+      padding: 10px 22px;
+      border: 1px solid #75f3d0;
+      border-radius: 8px;
       background: #75f3d0;
       color: #10131c;
       font: inherit;
       font-weight: bold;
       cursor: pointer;
     }
+
+    button.secondary {
+      background: transparent;
+      color: #75f3d0;
+    }
+
+    button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+
+    .help {
+      color: #aab4ca;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+      }
+
+      .score {
+        gap: 24px;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>PONG</h1>
-    <div class="score">
+
+    <div class="score" aria-label="Score">
       <span>You: <strong id="player-score">0</strong></span>
       <span>CPU: <strong id="cpu-score">0</strong></span>
     </div>
 
-    <canvas id="game" width="800" height="450"
-      aria-label="Pong. Move your paddle with the mouse or W and S keys."></canvas>
+    <canvas
+      id="game"
+      width="800"
+      height="450"
+      aria-label="Pong game"
+    ></canvas>
 
-    <p id="status">Move your paddle with the mouse or W/S. Press Start to play.</p>
-    <button id="start">Start game</button>
+    <p id="status" aria-live="polite">
+      Press Start game or move the paddle to begin
+    </p>
+
+    <button id="start-button" type="button">Start game</button>
+    <button id="pause-button" class="secondary" type="button">Pause</button>
+
+    <p class="help">
+      Move with the mouse, W/S, or the arrow keys. First to 5 wins.
+    </p>
   </main>
 
   <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-    const statusText = document.getElementById("status");
-    const startButton = document.getElementById("start");
+    (() => {
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const playerScoreText = document.getElementById("player-score");
+      const cpuScoreText = document.getElementById("cpu-score");
+      const statusText = document.getElementById("status");
+      const startButton = document.getElementById("start-button");
+      const pauseButton = document.getElementById("pause-button");
 
-    const W = canvas.width;
-    const H = canvas.height;
-    const paddleWidth = 12;
-    const paddleHeight = 90;
+      const WIDTH = canvas.width;
+      const HEIGHT = canvas.height;
+      const PADDLE_WIDTH = 12;
+      const PADDLE_HEIGHT = 90;
+      const BALL_RADIUS = 8;
+      const WIN_SCORE = 5;
 
-    const player = { x: 28, y: (H - paddleHeight) / 2, score: 0 };
-    const cpu = { x: W - 40, y: (H - paddleHeight) / 2, score: 0 };
-    const ball = { x: W / 2, y: H / 2, vx: 5, vy: 3 };
+      const player = {
+        x: 28,
+        y: (HEIGHT - PADDLE_HEIGHT) / 2,
+        score: 0
+      };
 
-    const keys = new Set();
-    let running = false;
-    let animationId;
+      const cpu = {
+        x: WIDTH - 28 - PADDLE_WIDTH,
+        y: (HEIGHT - PADDLE_HEIGHT) / 2,
+        score: 0
+      };
 
-    function draw() {
-      ctx.fillStyle = "#090c13";
-      ctx.fillRect(0, 0, W, H);
+      const ball = {
+        x: WIDTH / 2,
+        y: HEIGHT / 2,
+        vx: 5,
+        vy: 3
+      };
 
-      ctx.strokeStyle = "#52617f";
-      ctx.setLineDash([10, 12]);
-      ctx.beginPath();
-      ctx.moveTo(W / 2, 0);
-      ctx.lineTo(W / 2, H);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      const keys = new Set();
+      let running = false;
+      let animationId = null;
 
-      ctx.fillStyle = "#75f3d0";
-      ctx.fillRect(player.x, player.y, paddleWidth, paddleHeight);
+      function draw() {
+        ctx.fillStyle = "#090c13";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-      ctx.fillStyle = "#b7c3ff";
-      ctx.fillRect(cpu.x, cpu.y, paddleWidth, paddleHeight);
+        ctx.strokeStyle = "#52617f";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 12]);
+        ctx.beginPath();
+        ctx.moveTo(WIDTH / 2, 0);
+        ctx.lineTo(WIDTH / 2, HEIGHT);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2);
-      ctx.fill();
-    }
+        ctx.fillStyle = "#75f3d0";
+        ctx.fillRect(
+          player.x,
+          player.y,
+          PADDLE_WIDTH,
+          PADDLE_HEIGHT
+        );
 
-    function resetBall(direction) {
-      ball.x = W / 2;
-      ball.y = H / 2;
-      ball.vx = 5 * direction;
-      ball.vy = (Math.random() - 0.5) * 5;
-    }
+        ctx.fillStyle = "#b7c3ff";
+        ctx.fillRect(
+          cpu.x,
+          cpu.y,
+          PADDLE_WIDTH,
+          PADDLE_HEIGHT
+        );
 
-    function update() {
-      if (keys.has("w") || keys.has("ArrowUp")) player.y -= 7;
-      if (keys.has("s") || keys.has("ArrowDown")) player.y += 7;
-      player.y = Math.max(0, Math.min(H - paddleHeight, player.y));
-
-      const cpuTarget = ball.y - paddleHeight / 2;
-      cpu.y += Math.max(-4, Math.min(4, cpuTarget - cpu.y));
-      cpu.y = Math.max(0, Math.min(H - paddleHeight, cpu.y));
-
-      ball.x += ball.vx;
-      ball.y += ball.vy;
-
-      if (ball.y < 8 || ball.y > H - 8) ball.vy *= -1;
-
-      if (
-        ball.vx < 0 &&
-        ball.x - 8 < player.x + paddleWidth &&
-        ball.y > player.y &&
-        ball.y < player.y + paddleHeight
-      ) {
-        ball.vx *= -1;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      if (
-        ball.vx > 0 &&
-        ball.x + 8 > cpu.x &&
-        ball.y > cpu.y &&
-        ball.y < cpu.y + paddleHeight
-      ) {
-        ball.vx *= -1;
+      function resetBall(direction) {
+        ball.x = WIDTH / 2;
+        ball.y = HEIGHT / 2;
+        ball.vx = 5 * direction;
+        ball.vy = (Math.random() - 0.5) * 5;
       }
 
-      if (ball.x < 0) {
-        cpu.score++;
-        document.getElementById("cpu-score").textContent = cpu.score;
-        resetBall(1);
+      function resetGame() {
+        player.score = 0;
+        cpu.score = 0;
+        player.y = (HEIGHT - PADDLE_HEIGHT) / 2;
+        cpu.y = (HEIGHT - PADDLE_HEIGHT) / 2;
+
+        playerScoreText.textContent = "0";
+        cpuScoreText.textContent = "0";
+
+        const direction = Math.random() < 0.5 ? -1 : 1;
+        resetBall(direction);
+        draw();
       }
 
-      if (ball.x > W) {
-        player.score++;
-        document.getElementById("player-score").textContent = player.score;
-        resetBall(-1);
+      function finishPoint(scoringPlayer) {
+        if (scoringPlayer === "player") {
+          player.score++;
+          playerScoreText.textContent = player.score;
+        } else {
+          cpu.score++;
+          cpuScoreText.textContent = cpu.score;
+        }
+
+        if (player.score >= WIN_SCORE || cpu.score >= WIN_SCORE) {
+          running = false;
+          cancelAnimationFrame(animationId);
+
+          statusText.textContent =
+            player.score >= WIN_SCORE
+              ? "You win! 🎉"
+              : "The computer wins!";
+
+          startButton.textContent = "Play again";
+          pauseButton.textContent = "Pause";
+          draw();
+          return;
+        }
+
+        const direction = scoringPlayer === "player" ? -1 : 1;
+        resetBall(direction);
+        statusText.textContent =
+          scoringPlayer === "player"
+            ? "You scored!"
+            : "The computer scored!";
       }
-    }
 
-    function loop() {
-      if (!running) return;
-      update();
-      draw();
-      animationId = requestAnimationFrame(loop);
-    }
+      function update() {
+        if (keys.has("w") || keys.has("W") || keys.has("ArrowUp")) {
+          player.y -= 7;
+        }
 
-    startButton.addEventListener("click", () => {
-      if (running) {
-        running = false;
-        cancelAnimationFrame(animationId);
-        statusText.textContent = "Paused. Press Start to resume.";
-        startButton.textContent = "Resume";
-      } else {
+        if (keys.has("s") || keys.has("S") || keys.has("ArrowDown")) {
+          player.y += 7;
+        }
+
+        player.y = Math.max(
+          0,
+          Math.min(HEIGHT - PADDLE_HEIGHT, player.y)
+        );
+
+        const cpuCenter = cpu.y + PADDLE_HEIGHT / 2;
+        const cpuOffset = ball.y - cpuCenter;
+        const cpuSpeed = 4;
+
+        if (cpuOffset > 8) {
+          cpu.y += cpuSpeed;
+        } else if (cpuOffset < -8) {
+          cpu.y -= cpuSpeed;
+        }
+
+        cpu.y = Math.max(
+          0,
+          Math.min(HEIGHT - PADDLE_HEIGHT, cpu.y)
+        );
+
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (
+          ball.y - BALL_RADIUS <= 0 ||
+          ball.y + BALL_RADIUS >= HEIGHT
+        ) {
+          ball.vy *= -1;
+        }
+
+        if (
+          ball.vx < 0 &&
+          ball.x - BALL_RADIUS <= player.x + PADDLE_WIDTH &&
+          ball.x + BALL_RADIUS >= player.x &&
+          ball.y >= player.y &&
+          ball.y <= player.y + PADDLE_HEIGHT
+        ) {
+          ball.vx = Math.abs(ball.vx);
+          const offset =
+            (ball.y - (player.y + PADDLE_HEIGHT / 2)) /
+            (PADDLE_HEIGHT / 2);
+          ball.vy = offset * 6;
+        }
+
+        if (
+          ball.vx > 0 &&
+          ball.x + BALL_RADIUS >= cpu.x &&
+          ball.x - BALL_RADIUS <= cpu.x + PADDLE_WIDTH &&
+          ball.y >= cpu.y &&
+          ball.y <= cpu.y + PADDLE_HEIGHT
+        ) {
+          ball.vx = -Math.abs(ball.vx);
+          const offset =
+            (ball.y - (cpu.y + PADDLE_HEIGHT / 2)) /
+            (PADDLE_HEIGHT / 2);
+          ball.vy = offset * 6;
+        }
+
+        if (ball.x < 0) {
+          finishPoint("cpu");
+        } else if (ball.x > WIDTH) {
+          finishPoint("player");
+        }
+      }
+
+      function loop() {
+        if (!running) return;
+
+        update();
+        draw();
+        animationId = requestAnimationFrame(loop);
+      }
+
+      function startGame() {
+        if (
+          startButton.textContent === "Play again" ||
+          player.score >= WIN_SCORE ||
+          cpu.score >= WIN_SCORE
+        ) {
+          resetGame();
+        }
+
         running = true;
         statusText.textContent = "Game on!";
-        startButton.textContent = "Pause";
+        startButton.textContent = "Game running";
+        pauseButton.textContent = "Pause";
+
+        cancelAnimationFrame(animationId);
         loop();
       }
-    });
 
-    window.addEventListener("keydown", event => {
-      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      keys.add(key);
-      if (["ArrowUp", "ArrowDown"].includes(key)) event.preventDefault();
-    });
+      function pauseGame() {
+        if (!running) {
+          return;
+        }
 
-    window.addEventListener("keyup", event => {
-      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      keys.delete(key);
-    });
+        running = false;
+        cancelAnimationFrame(animationId);
+        statusText.textContent = "Paused";
+        startButton.textContent = "Resume";
+        pauseButton.textContent = "Resume";
+      }
 
-    canvas.addEventListener("pointermove", event => {
-      const bounds = canvas.getBoundingClientRect();
-      const y = (event.clientY - bounds.top) * H / bounds.height;
-      player.y = Math.max(0, Math.min(H - paddleHeight, y - paddleHeight / 2));
-      if (!running) draw();
-    });
+      function resumeGame() {
+        if (running) {
+          return;
+        }
 
-    // Draw the court, paddles, and ball immediately on page load.
-    draw();
+        running = true;
+        statusText.textContent = "Game on!";
+        startButton.textContent = "Game running";
+        pauseButton.textContent = "Pause";
+        cancelAnimationFrame(animationId);
+        loop();
+      }
+
+      startButton.addEventListener("click", () => {
+        if (running) {
+          pauseGame();
+        } else if (startButton.textContent === "Play again") {
+          startGame();
+        } else {
+          resumeGame();
+        }
+      });
+
+      pauseButton.addEventListener("click", () => {
+        if (running) {
+          pauseGame();
+        } else {
+          resumeGame();
+        }
+      });
+
+      window.addEventListener("keydown", event => {
+        keys.add(event.key);
+
+        if (["ArrowUp", "ArrowDown", " "].includes(event.key)) {
+          event.preventDownDefault?.();
+          event.preventDefault();
+        }
+
+        if (event.key === " " && !running) {
+          resumeGame();
+        }
+      });
+
+      window.addEventListener("keyup", event => {
+        keys.delete(event.key);
+      });
+
+      window.addEventListener("blur", () => {
+        keys.clear();
+      });
+
+      canvas.addEventListener("pointermove", event => {
+        const bounds = canvas.getBoundingClientRect();
+        const pointerY =
+          (event.clientY - bounds.top) *
+          (HEIGHT / bounds.height);
+
+        player.y = Math.max(
+          0,
+          Math.min(
+            HEIGHT - PADDLE_HEIGHT,
+            pointerY - PADDLE_HEIGHT / 2
+          )
+        );
+
+        if (!running) {
+          draw();
+        }
+      });
+
+      canvas.addEventListener("pointerdown", event => {
+        const bounds = canvas.getBoundingRect?.() || canvas.getBoundingClientRect();
+        const pointerY =
+          (event.clientY - bounds.top) *
+          (HEIGHT / bounds.height);
+
+        player.y = Math.max(
+          0,
+          Math.min(
+            HEIGHT - PADDLE_HEIGHT,
+            pointerY - PADDLE_HEIGHT / 2
+          )
+        );
+
+        if (!running) {
+          resumeGame();
+        }
+      });
+
+      resetGame();
+      draw();
+    })();
   </script>
 </body>
 </html>
