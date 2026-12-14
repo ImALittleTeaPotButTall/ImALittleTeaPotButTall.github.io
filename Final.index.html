@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jewel Heist — Hide &amp; Seek</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: #100b0b;
+      color: #f5e4ce;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .home {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 73% 43%, #69452e 0, transparent 36%),
+        linear-gradient(90deg, #10090a 0%, #21120f 48%, #08080b 100%);
+    }
+
+    /* Tall, glowing windows behind the stage */
+    .windows {
+      position: absolute;
+      inset: 0 0 12% 27%;
+      display: flex;
+      justify-content: space-around;
+      opacity: .8;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 16%,
+        rgba(5, 6, 10, .9) 16.3% 17.2%
+      );
+    }
+
+    .window {
+      position: relative;
+      width: 17%;
+      height: 75%;
+      border: 3px solid rgba(126, 91, 62, .72);
+      border-bottom: 0;
+      border-radius: 90px 90px 0 0;
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(120, 81, 52, .45) 49% 51%, transparent 52%),
+        linear-gradient(0deg, #171012, #302019 55%, #10131b);
+      box-shadow: inset 0 0 32px rgba(235, 159, 83, .24);
+    }
+
+    .window::after {
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 3px;
+      background: rgba(126, 91, 62, .65);
+      content: "";
+    }
+
+    .curtain {
+      position: absolute;
+      z-index: 3;
+      inset: 0 auto 0 0;
+      width: 15%;
+      background: repeating-linear-gradient(
+        90deg,
+        #29050b 0 12px,
+        #590a14 14px 23px,
+        #30050c 27px 38px
+      );
+      clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+      box-shadow: 12px 0 32px rgba(0, 0, 0, .8);
+    }
+
+    .curtain::after {
+      position: absolute;
+      inset: 0 0 0 66%;
+      background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .56));
+      content: "";
+    }
+
+    .brand {
+      position: absolute;
+      z-index: 5;
+      top: 6%;
+      left: 13%;
+      text-transform: uppercase;
+      text-shadow: 3px 4px 2px #090506;
+    }
+
+    .brand h1 {
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(42px, 8vw, 100px);
+      line-height: .83;
+      letter-spacing: 2px;
+    }
+
+    .brand h1 span {
+      color: #a91420;
+    }
+
+    .brand p {
+      margin: 10px 0 0 15px;
+      color: #bd1726;
+      font-size: clamp(25px, 4vw, 53px);
+      font-style: italic;
+      font-weight: bold;
+      line-height: 1;
+      transform: rotate(-5deg);
+    }
+
+    /* Simple silhouettes for the crew */
+    .crew {
+      position: absolute;
+      z-index: 2;
+      bottom: 23%;
+      left: 30%;
+      display: flex;
+      width: 43%;
+      height: 35%;
+      align-items: flex-end;
+      justify-content: space-around;
+    }
+
+    .thief {
+      position: relative;
+      width: 8%;
+      height: 70%;
+      border-radius: 45% 45% 8% 8%;
+      background: linear-gradient(90deg, #050506, #211819 48%, #070607);
+      filter: drop-shadow(0 0 7px #050505);
+    }
+
+    .thief:nth-child(2n) {
+      height: 82%;
+    }
+
+    .thief:nth-child(3n) {
+      height: 64%;
+    }
+
+    .thief:first-child {
+      background: linear-gradient(90deg, #28060a, #76101c 48%, #25060a);
+    }
+
+    .thief::before {
+      position: absolute;
+      top: -19%;
+      left: 18%;
+      width: 64%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #171113;
+      content: "";
+    }
+
+    /* Lit display case */
+    .display-case {
+      position: absolute;
+      z-index: 2;
+      top: 23%;
+      right: 7%;
+      display: grid;
+      width: 21%;
+      height: 45%;
+      place-items: center;
+      border: 2px solid #aa8155;
+      background: rgba(10, 9, 12, .48);
+      box-shadow: 0 0 30px rgba(220, 156, 81, .38), inset 0 0 22px rgba(215, 171, 120, .15);
+    }
+
+    .display-case::before {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(244, 211, 167, .22);
+      content: "";
+    }
+
+    .diamond {
+      color: #f1e4ff;
+      font-family: Arial, sans-serif;
+      font-size: clamp(58px, 9vw, 118px);
+      text-shadow: 0 0 14px #dfbaff, 0 0 36px #a76ce0;
+    }
+
+    .rope {
+      position: absolute;
+      z-index: 2;
+      right: 0;
+      bottom: 12%;
+      width: 25%;
+      height: 16%;
+      border-bottom: 3px solid #8e1720;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .post {
+      position: absolute;
+      z-index: 3;
+      right: 5%;
+      bottom: 11%;
+      width: 12px;
+      height: 18%;
+      background: linear-gradient(90deg, #654321, #d2a15f, #543817);
+    }
+
+    .post::before {
+      position: absolute;
+      top: -7px;
+      left: -5px;
+      width: 22px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c99a5c;
+      content: "";
+    }
+
+    .instructions {
+      position: absolute;
+      z-index: 6;
+      bottom: 8%;
+      left: 6%;
+      width: min(280px, 28%);
+      padding: 18px 20px;
+      color: #281817;
+      background: #e6c9a5;
+      box-shadow: 0 8px 24px #000;
+      transform: rotate(-5deg);
+    }
+
+    .instructions h2 {
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid #8c1c20;
+      color: #8c1c20;
+      font-size: clamp(16px, 2vw, 22px);
+      text-transform: uppercase;
+    }
+
+    .instructions p {
+      margin: 9px 0;
+      font-family: Arial, sans-serif;
+      font-size: clamp(12px, 1.4vw, 16px);
+      line-height: 1.35;
+    }
+
+    .play {
+      position: absolute;
+      z-index: 7;
+      bottom: 11%;
+      left: 53%;
+      width: clamp(180px, 27vw, 340px);
+      padding: 10px 24px;
+      border: 2px solid #e6bd84;
+      color: #f8e5c7;
+      background: linear-gradient(#a91d25, #610b12);
+      box-shadow: 0 0 22px rgba(174, 24, 34, .55), 0 5px 12px #080506;
+      cursor: pointer;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: 7px;
+      transform: translateX(-50%);
+    }
+
+    .play:hover {
+      background: linear-gradient(#c12a30, #7d111a);
+      transform: translateX(-50%) scale(1.04);
+    }
+
+    .floor {
+      position: absolute;
+      z-index: 1;
+      inset: auto 0 0;
+      height: 22%;
+      border-top: 2px solid rgba(168, 112, 69, .65);
+      background:
+        linear-gradient(180deg, rgba(36, 20, 17, .3), #100a0c 75%),
+        repeating-linear-gradient(90deg, transparent 0 120px, rgba(162, 111, 73, .08) 121px 123px);
+    }
+
+    @media (max-width: 650px) {
+      .brand {
+        top: 7%;
+        left: 7%;
+      }
+
+      .curtain {
+        width: 11%;
+      }
+
+      .windows {
+        left: 15%;
+      }
+
+      .crew {
+        bottom: 29%;
+        left: 30%;
+        width: 55%;
+        height: 27%;
+      }
+
+      .display-case {
+        top: 34%;
+        right: 5%;
+        width: 25%;
+        height: 33%;
+      }
+
+      .instructions {
+        bottom: 5%;
+        left: 4%;
+        width: 42%;
+        padding: 12px;
+      }
+
+      .play {
+        bottom: 9%;
+        left: 70%;
+        width: 38%;
+        padding: 9px 10px;
+        letter-spacing: 4px;
+      }
+
+      .rope {
+        width: 30%;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .brand h1 {
+        font-size: 39px;
+      }
+
+      .brand p {
+        font-size: 25px;
+      }
+
+      .instructions p {
+        font-size: 11px;
+      }
+
+      .display-case {
+        top: 37%;
+        height: 29%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="home" aria-label="Jewel Heist home screen">
+    <div class="windows" aria-hidden="true">
+      <div class="window"></div>
+      <div class="window"></div>
+      <div class="window"></div>
+      <div class="window"></div>
+    </div>
+
+    <div class="curtain" aria-hidden="true"></div>
+
+    <header class="brand">
+      <h1>JEWEL <span>HEIST</span></h1>
+      <p>Hide &amp; Seek</p>
+    </header>
+
+    <div class="crew" aria-hidden="true">
+      <div class="thief"></div>
+      <div class="thief"></div>
+      <div class="thief"></div>
+      <div class="thief"></div>
+      <div class="thief"></div>
+      <div class="thief"></div>
+      <div class="thief"></div>
+      <div class="thief"></div>
+    </div>
+
+    <div class="display-case" aria-label="A sparkling diamond in a display case">
+      <span class="diamond" aria-hidden="true">◇</span>
+    </div>
+
+    <div class="rope" aria-hidden="true"></div>
+    <div class="post" aria-hidden="true"></div>
+
+    <section class="instructions">
+      <h2>How to play</h2>
+      <p>▦ Pick a square to hide.</p>
+      <p>👟 Stay away from the seeker.</p>
+      <p>💀 If the seeker gets too close, you lose!</p>
+    </section>
+
+    <button class="play" type="button">PLAY</button>
+
+    <div class="floor" aria-hidden="true"></div>
+  </main>
+</body>
+</html>
