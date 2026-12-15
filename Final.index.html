@@ -1,35 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b0b">
   <title>Jewel Heist — Hide &amp; Seek</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
+    :root {
+      color-scheme: dark;
+      --ink: #f7ead1;
+      --muted: #c8b69b;
+      --gold: #e8bd70;
+      --panel: #140b0ddd;
     }
+
+    * { box-sizing: border-box; }
 
     body {
+      min-width: 320px;
       min-height: 100vh;
-      overflow: hidden;
+      margin: 0;
+      color: var(--ink);
       background: #100b0b;
-      color: #f5e4ce;
-      font-family: Georgia, "Times New Roman", serif;
+      font: 15px/1.45 Georgia, "Times New Roman", serif;
     }
 
-    .home {
+    button { font: inherit; }
+
+    .screen {
       position: relative;
-      isolation: isolate;
       min-height: 100vh;
       overflow: hidden;
+    }
+
+    .screen[hidden] { display: none; }
+
+    /* Home screen */
+    .home {
+      isolation: isolate;
       background:
         radial-gradient(ellipse at 73% 43%, #69452e 0, transparent 36%),
         linear-gradient(90deg, #10090a 0%, #21120f 48%, #08080b 100%);
     }
 
-    /* Tall, glowing windows behind the stage */
     .windows {
       position: absolute;
       inset: 0 0 12% 27%;
@@ -37,9 +50,7 @@
       justify-content: space-around;
       opacity: .8;
       background: repeating-linear-gradient(
-        90deg,
-        transparent 0 16%,
-        rgba(5, 6, 10, .9) 16.3% 17.2%
+        90deg, transparent 0 16%, #05060ae6 16.3% 17.2%
       );
     }
 
@@ -47,76 +58,60 @@
       position: relative;
       width: 17%;
       height: 75%;
-      border: 3px solid rgba(126, 91, 62, .72);
+      border: 3px solid #7e5b3eba;
       border-bottom: 0;
       border-radius: 90px 90px 0 0;
       background:
-        linear-gradient(90deg, transparent 48%, rgba(120, 81, 52, .45) 49% 51%, transparent 52%),
+        linear-gradient(90deg, transparent 48%, #78513473 49% 51%, transparent 52%),
         linear-gradient(0deg, #171012, #302019 55%, #10131b);
-      box-shadow: inset 0 0 32px rgba(235, 159, 83, .24);
+      box-shadow: inset 0 0 32px #eb9f3d3d;
     }
 
     .window::after {
       position: absolute;
       inset: 50% 0 auto;
       height: 3px;
-      background: rgba(126, 91, 62, .65);
+      background: #7e5b3ea6;
       content: "";
     }
 
     .curtain {
       position: absolute;
-      z-index: 3;
+      z-index: 2;
       inset: 0 auto 0 0;
       width: 15%;
       background: repeating-linear-gradient(
-        90deg,
-        #29050b 0 12px,
-        #590a14 14px 23px,
-        #30050c 27px 38px
+        90deg, #29050b 0 12px, #590a14 14px 23px, #30050c 27px 38px
       );
       clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
-      box-shadow: 12px 0 32px rgba(0, 0, 0, .8);
+      box-shadow: 12px 0 32px #000c;
     }
 
-    .curtain::after {
+    .home-title {
       position: absolute;
-      inset: 0 0 0 66%;
-      background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .56));
-      content: "";
-    }
-
-    .brand {
-      position: absolute;
-      z-index: 5;
-      top: 6%;
+      z-index: 3;
+      top: 7%;
       left: 13%;
       text-transform: uppercase;
       text-shadow: 3px 4px 2px #090506;
     }
 
-    .brand h1 {
-      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-      font-size: clamp(42px, 8vw, 100px);
-      line-height: .83;
+    .home-title h1 {
+      margin: 0;
+      font: 900 clamp(42px, 8vw, 100px)/.83 Impact, Haettenschweiler, sans-serif;
       letter-spacing: 2px;
     }
 
-    .brand h1 span {
-      color: #a91420;
-    }
+    .home-title h1 span, .home-title p { color: #bd1726; }
 
-    .brand p {
+    .home-title p {
       margin: 10px 0 0 15px;
-      color: #bd1726;
       font-size: clamp(25px, 4vw, 53px);
       font-style: italic;
       font-weight: bold;
-      line-height: 1;
       transform: rotate(-5deg);
     }
 
-    /* Simple silhouettes for the crew */
     .crew {
       position: absolute;
       z-index: 2;
@@ -138,17 +133,9 @@
       filter: drop-shadow(0 0 7px #050505);
     }
 
-    .thief:nth-child(2n) {
-      height: 82%;
-    }
-
-    .thief:nth-child(3n) {
-      height: 64%;
-    }
-
-    .thief:first-child {
-      background: linear-gradient(90deg, #28060a, #76101c 48%, #25060a);
-    }
+    .thief:nth-child(2n) { height: 82%; }
+    .thief:nth-child(3n) { height: 64%; }
+    .thief:first-child { background: linear-gradient(90deg, #28060a, #76101c 48%, #25060a); }
 
     .thief::before {
       position: absolute;
@@ -161,7 +148,6 @@
       content: "";
     }
 
-    /* Lit display case */
     .display-case {
       position: absolute;
       z-index: 2;
@@ -172,59 +158,19 @@
       height: 45%;
       place-items: center;
       border: 2px solid #aa8155;
-      background: rgba(10, 9, 12, .48);
-      box-shadow: 0 0 30px rgba(220, 156, 81, .38), inset 0 0 22px rgba(215, 171, 120, .15);
-    }
-
-    .display-case::before {
-      position: absolute;
-      inset: 0;
-      border: 1px solid rgba(244, 211, 167, .22);
-      content: "";
+      background: #0a090c7a;
+      box-shadow: 0 0 30px #dc9c515f, inset 0 0 22px #d7ab7826;
     }
 
     .diamond {
       color: #f1e4ff;
-      font-family: Arial, sans-serif;
-      font-size: clamp(58px, 9vw, 118px);
+      font: clamp(58px, 9vw, 118px) Arial, sans-serif;
       text-shadow: 0 0 14px #dfbaff, 0 0 36px #a76ce0;
-    }
-
-    .rope {
-      position: absolute;
-      z-index: 2;
-      right: 0;
-      bottom: 12%;
-      width: 25%;
-      height: 16%;
-      border-bottom: 3px solid #8e1720;
-      border-radius: 0 0 50% 50%;
-    }
-
-    .post {
-      position: absolute;
-      z-index: 3;
-      right: 5%;
-      bottom: 11%;
-      width: 12px;
-      height: 18%;
-      background: linear-gradient(90deg, #654321, #d2a15f, #543817);
-    }
-
-    .post::before {
-      position: absolute;
-      top: -7px;
-      left: -5px;
-      width: 22px;
-      height: 10px;
-      border-radius: 50%;
-      background: #c99a5c;
-      content: "";
     }
 
     .instructions {
       position: absolute;
-      z-index: 6;
+      z-index: 4;
       bottom: 8%;
       left: 6%;
       width: min(280px, 28%);
@@ -232,11 +178,11 @@
       color: #281817;
       background: #e6c9a5;
       box-shadow: 0 8px 24px #000;
-      transform: rotate(-5deg);
+      transform: rotate(-4deg);
     }
 
     .instructions h2 {
-      margin-bottom: 10px;
+      margin: 0 0 10px;
       padding-bottom: 7px;
       border-bottom: 2px solid #8c1c20;
       color: #8c1c20;
@@ -246,14 +192,12 @@
 
     .instructions p {
       margin: 9px 0;
-      font-family: Arial, sans-serif;
-      font-size: clamp(12px, 1.4vw, 16px);
-      line-height: 1.35;
+      font: clamp(12px, 1.4vw, 16px)/1.35 Arial, sans-serif;
     }
 
-    .play {
+    .play-button {
       position: absolute;
-      z-index: 7;
+      z-index: 5;
       bottom: 11%;
       left: 53%;
       width: clamp(180px, 27vw, 340px);
@@ -261,15 +205,14 @@
       border: 2px solid #e6bd84;
       color: #f8e5c7;
       background: linear-gradient(#a91d25, #610b12);
-      box-shadow: 0 0 22px rgba(174, 24, 34, .55), 0 5px 12px #080506;
+      box-shadow: 0 0 22px #ae18228c, 0 5px 12px #080506;
       cursor: pointer;
-      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-      font-size: clamp(28px, 4vw, 48px);
+      font: clamp(28px, 4vw, 48px) Impact, Haettenschweiler, sans-serif;
       letter-spacing: 7px;
       transform: translateX(-50%);
     }
 
-    .play:hover {
+    .play-button:hover {
       background: linear-gradient(#c12a30, #7d111a);
       transform: translateX(-50%) scale(1.04);
     }
@@ -279,125 +222,499 @@
       z-index: 1;
       inset: auto 0 0;
       height: 22%;
-      border-top: 2px solid rgba(168, 112, 69, .65);
+      border-top: 2px solid #a87045a6;
       background:
-        linear-gradient(180deg, rgba(36, 20, 17, .3), #100a0c 75%),
-        repeating-linear-gradient(90deg, transparent 0 120px, rgba(162, 111, 73, .08) 121px 123px);
+        linear-gradient(180deg, #2414114d, #100a0c 75%),
+        repeating-linear-gradient(90deg, transparent 0 120px, #a26f4914 121px 123px);
     }
+
+    /* Game screen */
+    .game {
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background:
+        radial-gradient(ellipse at 50% 35%, #771f2059, transparent 38rem),
+        linear-gradient(180deg, #1a1011, #090708);
+    }
+
+    .game-shell {
+      position: relative;
+      width: min(100%, 1100px);
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .game-header h1 {
+      margin: 0;
+      color: #f0d7b0;
+      font: 700 clamp(14px, 2vw, 20px) Arial, sans-serif;
+      letter-spacing: .12em;
+    }
+
+    .game-actions { display: flex; gap: 8px; }
+
+    .game-button {
+      padding: 8px 12px;
+      border: 1px solid #a87b47;
+      border-radius: 2px;
+      color: #eed8b2;
+      background: linear-gradient(#38211b, #1b1110);
+      cursor: pointer;
+      font: 11px Arial, sans-serif;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .game-button:hover { border-color: var(--gold); background: #48261e; }
+
+    .game-instructions {
+      min-height: 34px;
+      margin: 0 auto 10px;
+      padding: 8px 12px;
+      border: 1px solid #69472eaa;
+      color: #e2d3bb;
+      background: var(--panel);
+      text-align: center;
+      font: 12px/1.4 Arial, sans-serif;
+    }
+
+    .game-instructions strong { color: var(--gold); }
+
+    .palace {
+      position: relative;
+      overflow: hidden;
+      height: min(76vh, 650px);
+      min-height: 430px;
+      border: 1px solid #9a6a3b;
+      background:
+        radial-gradient(ellipse at 50% 28%, #d18a4a44, transparent 33%),
+        repeating-linear-gradient(90deg, transparent 0 11%, #c3954a08 11.1% 11.3%, transparent 11.4% 22%),
+        linear-gradient(180deg, #271415, #180e0f 52%, #0c090a);
+      box-shadow: 0 18px 55px #0009, inset 0 0 45px #0008;
+      isolation: isolate;
+    }
+
+    .throne {
+      position: absolute;
+      z-index: 1;
+      top: 5%;
+      left: 50%;
+      display: grid;
+      width: 100px;
+      height: 80px;
+      place-items: center;
+      transform: translateX(-50%);
+      border: 2px solid #b5844a;
+      border-radius: 48% 48% 3px 3px;
+      color: #f2cb82;
+      background: linear-gradient(90deg, #341416, #772c2b 45%, #351517);
+      box-shadow: 0 0 22px #d1984855, inset 0 0 14px #0009;
+      font-size: 42px;
+    }
+
+    .board {
+      position: absolute;
+      z-index: 2;
+      top: 25%;
+      right: 7%;
+      bottom: 10%;
+      left: 7%;
+      display: grid;
+      grid-template: repeat(5, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+      gap: 3px;
+      padding: 5px;
+      transform: perspective(1200px) rotateX(10deg);
+      transform-origin: center top;
+      background: linear-gradient(180deg, #76502c, #2a1713 30%, #110b0b);
+      box-shadow: 0 0 0 2px #a87842, 0 20px 36px #000c;
+    }
+
+    .tile {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #987044;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, #a55f3455, transparent 47%),
+        repeating-linear-gradient(45deg, #ffffff07 0 2px, transparent 2px 7px),
+        linear-gradient(145deg, #49302a, #1d1112 65%, #30201a);
+      box-shadow: inset 0 0 18px #0009;
+      cursor: pointer;
+    }
+
+    .tile:nth-child(8n + 4), .tile:nth-child(8n + 5) {
+      background: linear-gradient(145deg, #542522, #281316 70%, #48201b);
+    }
+
+    .tile:disabled { cursor: default; }
+    .tile.is-selectable, .tile.is-move { border-color: #e0b56d; cursor: pointer; }
+    .tile.is-selectable:hover, .tile.is-move:hover { outline: 2px solid #ffe0a0; z-index: 1; }
+    .tile:focus-visible { outline: 2px solid #ffe4a3; outline-offset: -3px; z-index: 2; }
+
+    .tile-number {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      color: #c8b69b99;
+      font: 9px Arial, sans-serif;
+    }
+
+    .token {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: clamp(22px, 3vw, 38px);
+      height: clamp(22px, 3vw, 38px);
+      place-items: center;
+      border: 1px solid #e8c67d;
+      border-radius: 50%;
+      color: #ffe8ad;
+      background: radial-gradient(circle at 35% 25%, #85603c, #311b17 70%);
+      box-shadow: 0 3px 10px #000c, 0 0 13px #dba94a45;
+      font-size: clamp(13px, 2vw, 20px);
+    }
+
+    .token.guard { border-color: #e08b82; color: #ffe1d8; background: #701e25; }
+    .token.jewel { color: #fff0bd; background: #7f501e; box-shadow: 0 0 20px #efc96b99; }
+    .token.hider { color: #d3b8f1; border-color: #d5b6eb; }
+
+    .status-bar {
+      position: absolute;
+      z-index: 3;
+      right: 12px;
+      bottom: 10px;
+      left: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      font: 700 10px Arial, sans-serif;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .status-bar span {
+      padding: 8px 10px;
+      border: 1px solid #997044;
+      color: #f0d9b4;
+      background: #100a0be8;
+    }
+
+    .status-bar .guard-status { border-color: #8d3231; color: #e9aca2; }
+
+    .result {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #090607e8;
+      text-align: center;
+    }
+
+    .result[hidden] { display: none; }
+
+    .result-card {
+      width: min(420px, 100%);
+      padding: 28px;
+      border: 1px solid #b1844c;
+      background: linear-gradient(145deg, #251617, #100c0d);
+      box-shadow: 0 18px 70px #000c;
+    }
+
+    .result-card h2 { margin: 0 0 10px; color: var(--gold); font-size: 34px; }
+    .result-card p { margin: 0 0 20px; color: var(--muted); }
 
     @media (max-width: 650px) {
-      .brand {
-        top: 7%;
-        left: 7%;
-      }
-
-      .curtain {
-        width: 11%;
-      }
-
-      .windows {
-        left: 15%;
-      }
-
-      .crew {
-        bottom: 29%;
-        left: 30%;
-        width: 55%;
-        height: 27%;
-      }
-
-      .display-case {
-        top: 34%;
-        right: 5%;
-        width: 25%;
-        height: 33%;
-      }
-
-      .instructions {
-        bottom: 5%;
-        left: 4%;
-        width: 42%;
-        padding: 12px;
-      }
-
-      .play {
-        bottom: 9%;
-        left: 70%;
-        width: 38%;
-        padding: 9px 10px;
-        letter-spacing: 4px;
-      }
-
-      .rope {
-        width: 30%;
-      }
+      .home-title { top: 7%; left: 7%; }
+      .home-title h1 { font-size: clamp(39px, 11vw, 62px); }
+      .curtain { width: 11%; }
+      .windows { left: 15%; }
+      .crew { bottom: 29%; left: 25%; width: 55%; height: 27%; }
+      .display-case { top: 34%; right: 5%; width: 25%; height: 33%; }
+      .instructions { bottom: 5%; left: 4%; width: 42%; padding: 12px; }
+      .instructions p { font-size: 11px; }
+      .play-button { bottom: 9%; left: 72%; width: 40%; padding: 9px 10px; letter-spacing: 4px; }
+      .palace { min-height: 420px; }
+      .board { top: 27%; right: 4%; bottom: 13%; left: 4%; gap: 2px; padding: 3px; }
+      .tile-number { top: 2px; left: 3px; font-size: 7px; }
+      .status-bar { right: 6px; bottom: 6px; left: 6px; font-size: 8px; }
+      .status-bar span { padding: 6px; }
     }
 
-    @media (max-width: 390px) {
-      .brand h1 {
-        font-size: 39px;
-      }
-
-      .brand p {
-        font-size: 25px;
-      }
-
-      .instructions p {
-        font-size: 11px;
-      }
-
-      .display-case {
-        top: 37%;
-        height: 29%;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
     }
   </style>
 </head>
-
 <body>
-  <main class="home" aria-label="Jewel Heist home screen">
-    <div class="windows" aria-hidden="true">
-      <div class="window"></div>
-      <div class="window"></div>
-      <div class="window"></div>
-      <div class="window"></div>
-    </div>
+  <main>
+    <section class="screen home" id="home-screen" aria-label="Jewel Heist home screen">
+      <div class="windows" aria-hidden="true">
+        <div class="window"></div><div class="window"></div>
+        <div class="window"></div><div class="window"></div>
+      </div>
+      <div class="curtain" aria-hidden="true"></div>
 
-    <div class="curtain" aria-hidden="true"></div>
+      <header class="home-title">
+        <h1>JEWEL <span>HEIST</span></h1>
+        <p>Hide &amp; Seek</p>
+      </header>
 
-    <header class="brand">
-      <h1>JEWEL <span>HEIST</span></h1>
-      <p>Hide &amp; Seek</p>
-    </header>
+      <div class="crew" aria-hidden="true">
+        <div class="thief"></div><div class="thief"></div>
+        <div class="thief"></div><div class="thief"></div>
+        <div class="thief"></div><div class="thief"></div>
+        <div class="thief"></div><div class="thief"></div>
+      </div>
 
-    <div class="crew" aria-hidden="true">
-      <div class="thief"></div>
-      <div class="thief"></div>
-      <div class="thief"></div>
-      <div class="thief"></div>
-      <div class="thief"></div>
-      <div class="thief"></div>
-      <div class="thief"></div>
-      <div class="thief"></div>
-    </div>
+      <div class="display-case" aria-label="A sparkling diamond in a display case">
+        <span class="diamond" aria-hidden="true">◇</span>
+      </div>
 
-    <div class="display-case" aria-label="A sparkling diamond in a display case">
-      <span class="diamond" aria-hidden="true">◇</span>
-    </div>
+      <section class="instructions" aria-label="How to play">
+        <h2>How to play</h2>
+        <p>▦ Pick a square to hide.</p>
+        <p>👟 Stay away from the seeker.</p>
+        <p>💀 If the seeker gets too close, you lose!</p>
+      </section>
 
-    <div class="rope" aria-hidden="true"></div>
-    <div class="post" aria-hidden="true"></div>
-
-    <section class="instructions">
-      <h2>How to play</h2>
-      <p>▦ Pick a square to hide.</p>
-      <p>👟 Stay away from the seeker.</p>
-      <p>💀 If the seeker gets too close, you lose!</p>
+      <button class="play-button" id="play-button" type="button">PLAY</button>
+      <div class="floor" aria-hidden="true"></div>
     </section>
 
-    <button class="play" type="button">PLAY</button>
+    <section class="screen game" id="game-screen" aria-label="Palace game" hidden>
+      <div class="game-shell">
+        <header class="game-header">
+          <h1>HIDE &amp; SEEK</h1>
+          <div class="game-actions">
+            <button class="game-button" id="home-button" type="button">Home</button>
+            <button class="game-button" id="reset-button" type="button">Reset</button>
+          </div>
+        </header>
 
-    <div class="floor" aria-hidden="true"></div>
+        <p class="game-instructions" id="instruction" role="status" aria-live="polite">
+          <strong>First, choose a square to hide in.</strong> Keep your distance from the guard.
+        </p>
+
+        <div class="palace">
+          <div class="throne" aria-hidden="true">♛</div>
+          <div class="board" id="board" role="grid" aria-label="Palace floor, 8 columns by 5 rows"></div>
+          <div class="status-bar" aria-hidden="true">
+            <span>♙ Hiding</span>
+            <span class="guard-status" id="guard-status">♟ Guard unaware</span>
+          </div>
+          <div class="result" id="result" hidden>
+            <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+              <h2 id="result-title"></h2>
+              <p id="result-message"></p>
+              <button class="game-button" id="play-again" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const ROWS = 5;
+      const COLS = 8;
+      const jewel = { row: 0, col: 4 };
+      const steps = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      const homeScreen = document.querySelector("#home-screen");
+      const gameScreen = document.querySelector("#game-screen");
+      const board = document.querySelector("#board");
+      const instruction = document.querySelector("#instruction");
+      const guardStatus = document.querySelector("#guard-status");
+      const result = document.querySelector("#result");
+      const resultTitle = document.querySelector("#result-title");
+      const resultMessage = document.querySelector("#result-message");
+
+      let player = null;
+      let guard = { row: 1, col: 0 };
+      let moves = 0;
+      let state = "setup";
+      let guardTimer = null;
+
+      const same = (a, b) => a && b && a.row === b.row && a.col === b.col;
+      const distance = (a, b) => Math.max(Math.abs(a.row - b.row), Math.abs(a.col - b.col));
+      const nearGuard = (spot) => distance(spot, guard) <= 1;
+      const isNeighbor = (a, b) =>
+        Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1;
+
+      function addToken(tile, symbol, kind, label) {
+        const token = document.createElement("span");
+        token.className = `token ${kind}`;
+        token.textContent = symbol;
+        token.setAttribute("aria-label", label);
+        tile.append(token);
+      }
+
+      function render() {
+        board.replaceChildren();
+
+        for (let row = 0; row < ROWS; row += 1) {
+          for (let col = 0; col < COLS; col += 1) {
+            const spot = { row, col };
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "tile";
+            tile.setAttribute("role", "gridcell");
+            tile.setAttribute("aria-label", `Row ${row + 1}, column ${col + 1}`);
+
+            const number = document.createElement("span");
+            number.className = "tile-number";
+            number.textContent = `${String.fromCharCode(65 + row)}${col + 1}`;
+            tile.append(number);
+
+            const hasGuard = same(guard, spot);
+            const hasJewel = same(jewel, spot);
+
+            if (hasGuard) addToken(tile, "♟", "guard", "Guard");
+            if (hasJewel) addToken(tile, "✦", "jewel", "The jewel");
+            if (same(player, spot)) addToken(tile, "♙", "hider", "You");
+
+            if (state === "setup") {
+              if (!hasGuard && !hasJewel && distance(spot, guard) > 1) {
+                tile.classList.add("is-selectable");
+                tile.setAttribute("aria-label", `Hide in row ${row + 1}, column ${col + 1}`);
+                tile.addEventListener("click", () => chooseHidingPlace(spot));
+              } else {
+                tile.disabled = true;
+              }
+            } else if (state === "playing" && isNeighbor(player, spot)) {
+              tile.classList.add("is-move");
+              tile.setAttribute("aria-label", `Move to row ${row + 1}, column ${col + 1}`);
+              tile.addEventListener("click", () => moveTo(spot));
+            } else {
+              tile.disabled = true;
+            }
+
+            board.append(tile);
+          }
+        }
+      }
+
+      function chooseHidingPlace(spot) {
+        if (state !== "setup") return;
+        player = spot;
+        moves = 0;
+        state = "playing";
+        instruction.innerHTML = "<strong>Stay hidden.</strong> Reach the jewel; the guard is patrolling.";
+        guardStatus.textContent = "♟ Guard on patrol";
+        render();
+        guardTimer = window.setInterval(moveGuard, 1300);
+      }
+
+      function moveTo(spot) {
+        if (state !== "playing" || !isNeighbor(player, spot)) return;
+        player = spot;
+        moves += 1;
+
+        if (nearGuard(player)) {
+          finish(false);
+        } else if (same(player, jewel)) {
+          finish(true);
+        } else {
+          instruction.innerHTML = "<strong>Keep moving.</strong> The guard is roaming the palace.";
+          render();
+        }
+      }
+
+      function moveGuard() {
+        if (state !== "playing") return;
+
+        const options = steps
+          .map(([row, col]) => ({ row: guard.row + row, col: guard.col + col }))
+          .filter((spot) => spot.row >= 0 && spot.row < ROWS && spot.col >= 0 && spot.col < COLS);
+
+        guard = options[Math.floor(Math.random() * options.length)];
+
+        if (nearGuard(player)) {
+          finish(false);
+        } else {
+          render();
+        }
+      }
+
+      function finish(won) {
+        window.clearInterval(guardTimer);
+        guardTimer = null;
+        state = won ? "won" : "lost";
+        guardStatus.textContent = won ? "♟ Jewel secured" : "♟ Spotted";
+        resultTitle.textContent = won ? "You win!" : "You were caught";
+        resultMessage.textContent = won
+          ? `You claimed the royal jewel in ${moves} ${moves === 1 ? "move" : "moves"}.`
+          : "The guard caught your shadow. Your heist ends here.";
+        result.hidden = false;
+        render();
+        document.querySelector("#play-again").focus();
+      }
+
+      function resetGame() {
+        window.clearInterval(guardTimer);
+        guardTimer = null;
+        player = null;
+        guard = { row: 1, col: 0 };
+        moves = 0;
+        state = "setup";
+        result.hidden = true;
+        guardStatus.textContent = "♟ Guard unaware";
+        instruction.innerHTML =
+          "<strong>First, choose a square to hide in.</strong> Keep your distance from the guard.";
+        render();
+      }
+
+      document.querySelector("#play-button").addEventListener("click", () => {
+        homeScreen.hidden = true;
+        gameScreen.hidden = false;
+        resetGame();
+        board.querySelector(".is-selectable")?.focus();
+      });
+
+      document.querySelector("#home-button").addEventListener("click", () => {
+        window.clearInterval(guardTimer);
+        guardTimer = null;
+        gameScreen.hidden = true;
+        homeScreen.hidden = false;
+        document.querySelector("#play-button").focus();
+      });
+
+      document.querySelector("#reset-button").addEventListener("click", resetGame);
+      document.querySelector("#play-again").addEventListener("click", resetGame);
+
+      document.addEventListener("keydown", (event) => {
+        if (state !== "playing" || gameScreen.hidden || result.hidden === false) return;
+
+        const directions = {
+          ArrowUp: [-1, 0],
+          ArrowDown: [1, 0],
+          ArrowLeft: [0, -1],
+          ArrowRight: [0, 1]
+        };
+        const direction = directions[event.key];
+        if (!direction) return;
+
+        event.preventDefault();
+        moveTo({ row: player.row + direction[0], col: player.col + direction[1] });
+      });
+
+      render();
+    })();
+  </script>
 </body>
 </html>
